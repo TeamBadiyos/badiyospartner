@@ -2,6 +2,21 @@ import type { en } from "./en";
 
 // Marathi strings. Any missing key falls back to English at runtime.
 export const mr: Partial<Record<keyof typeof en, string>> = {
+  "solar.systemSize": "सिस्टमचा आकार",
+  "solar.photos.title": "आधी आणि नंतरचे फोटो",
+  "solar.photos.hint": "पॅनेलचे फोटो जोडा. शक्य असल्यास इन्व्हर्टरचे रीडिंगही दाखवा.",
+  "solar.photos.before": "साफ करण्यापूर्वी",
+  "solar.photos.after": "साफ केल्यानंतर",
+  "solar.photos.add": "फोटो जोडा",
+  "solar.photos.retake": "फोटो पुन्हा घ्या",
+  "solar.photos.saving": "फोटो जतन होत आहे…",
+  "solar.photos.failed": "फोटो जतन झाला नाही. पुन्हा प्रयत्न करा.",
+  "solar.photos.loading": "जतन केलेले फोटो लोड होत आहेत…",
+  "solar.photos.loadFailed": "जतन केलेले फोटो लोड झाले नाहीत.",
+  "solar.photos.retry": "पुन्हा प्रयत्न करा",
+  "solar.photos.continue": "शेवटच्या OTP कडे जा",
+  "solar.photos.required": "पुढे जाण्यासाठी दोन्ही फोटो जोडा",
+  "solar.photos.back": "कामावर परत जा",
   // ---- Home screen ----
   "home.status": "स्थिती",
   "home.online": "तुम्ही ऑनलाइन आहात",

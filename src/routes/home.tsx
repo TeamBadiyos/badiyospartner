@@ -45,6 +45,8 @@ import { useServiceSchedule, isBookingQueueable } from "@/lib/service-hours";
 import { SlotChip } from "@/components/slot-chip";
 import { slotSortKey } from "@/lib/slot-label";
 import { SlotReminder } from "@/components/slot-reminder";
+import { SolarSize } from "@/components/solar-size";
+import { expandSolarSkills } from "@/lib/solar-booking";
 
 
 
@@ -53,6 +55,10 @@ export const Route = createFileRoute("/home")({
     meta: [
       { title: "Dashboard — badiyos Expert" },
       { name: "description", content: "Go online and receive bookings." },
+      { property: "og:title", content: "Dashboard — badiyos Expert" },
+      { property: "og:description", content: "Manage availability and service booking offers, including Clean Solar." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: HomeDashboard,
@@ -64,6 +70,7 @@ type BroadcastBooking = {
   service_category_id?: string | null;
   service_duration_minutes: number | null;
   service_label?: string | null;
+  solar_system_kw?: number | null;
   scheduled_time_slot: string | null;
   scheduled_date?: string | null;
   slot_type: string | null;
@@ -127,15 +134,17 @@ function HomeDashboard() {
     queryKey: ["approved-skill-categories", expert?.id],
     enabled: !!expert?.id,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("partner_skills")
-        .select("service_category_id")
-        .eq("expert_id", expert!.id)
-        .eq("status", "approved");
+      if (!expert?.id) return [];
+      const [{ data, error }, { data: solarCategories, error: categoryError }] = await Promise.all([
+        supabase.from("partner_skills").select("service_category_id").eq("expert_id", expert.id).eq("status", "approved"),
+        supabase.from("service_categories").select("id,slug").like("slug", "solar-cleaning%"),
+      ]);
       if (error) throw error;
-      return (data ?? [])
+      if (categoryError) throw categoryError;
+      const approved = (data ?? [])
         .map((r) => r.service_category_id)
         .filter((id): id is string => !!id);
+      return expandSolarSkills(approved, solarCategories ?? []);
     },
   });
   const approvedSkillIds = useMemo(
@@ -460,7 +469,7 @@ function HomeDashboard() {
       const { data, error } = await supabase
         .from("bookings")
         .select(
-          "id, status, service_duration_minutes, service_label, scheduled_time_slot, scheduled_date, slot_type, address_id, booking_lat, booking_lng, assigned_expert_id, created_at, deleted_at, dispatch_exhausted_at, service_category_id, travel_fee, travel_expert_share_pct",
+          "id, status, service_duration_minutes, service_label, solar_system_kw, scheduled_time_slot, scheduled_date, slot_type, address_id, booking_lat, booking_lng, assigned_expert_id, created_at, deleted_at, dispatch_exhausted_at, service_category_id, travel_fee, travel_expert_share_pct",
         )
         .eq("status", "accepted")
         .is("assigned_expert_id", null)
@@ -616,7 +625,7 @@ function HomeDashboard() {
       const { data, error } = await supabase
         .from("bookings")
         .select(
-          "id, status, service_duration_minutes, service_label, price, address_id, created_at, scheduled_date, scheduled_time_slot, travel_fee, travel_expert_share_pct",
+          "id, status, service_duration_minutes, service_label, solar_system_kw, price, address_id, created_at, scheduled_date, scheduled_time_slot, travel_fee, travel_expert_share_pct",
         )
         .eq("assigned_expert_id", expert!.id)
         .in("status", ["expert_assigned", "on_the_way", "arrived", "in_progress"])
@@ -640,7 +649,7 @@ function HomeDashboard() {
       const { data, error } = await supabase
         .from("bookings")
         .select(
-          "id, status, service_duration_minutes, service_label, created_at, scheduled_date, scheduled_time_slot, travel_fee, travel_expert_share_pct",
+          "id, status, service_duration_minutes, service_label, solar_system_kw, created_at, scheduled_date, scheduled_time_slot, travel_fee, travel_expert_share_pct",
         )
         .eq("assigned_expert_id", expert!.id)
         .in("status", ["expert_assigned", "on_the_way", "arrived", "in_progress"])
@@ -1111,6 +1120,7 @@ function HomeDashboard() {
               <SlotChip booking={assigned} />
             </div>
             <p className="mt-3 text-[18px] font-bold text-foreground">{serviceTitle(assigned.service_label, assigned.service_duration_minutes)}</p>
+            <SolarSize kw={assigned.solar_system_kw} />
             <TravelBadge booking={assigned} className="mt-2" />
             <div className="mt-2 flex items-center gap-1 text-[13px] font-semibold text-[color:var(--text-secondary)]">
               <MapPin className="h-4 w-4" /> {t("home.card.tapDetails")}
@@ -1246,6 +1256,8 @@ function HomeDashboard() {
                     {c.booking.scheduled_time_slot ? ` · ${c.booking.scheduled_time_slot}` : ""}
                   </div>
                   <TravelBadge booking={c.booking} className="mt-2" />
+                  <SolarSize kw={c.booking.solar_system_kw} />
+                  {c.booking.solar_system_kw != null && <div className="mt-2"><SlotChip booking={c.booking} /></div>}
                   <div className="mt-3 flex items-start gap-2 rounded-[14px] bg-[color:var(--divider)] p-3">
                     <MapPin className="mt-0.5 h-4 w-4 text-primary" />
                     <div className="text-[13px] leading-snug text-foreground">
@@ -1323,6 +1335,7 @@ function HomeDashboard() {
                   <p className="mt-2.5 text-[17px] font-bold text-foreground">
                     {serviceTitle(j.service_label, j.service_duration_minutes)}
                   </p>
+                  <SolarSize kw={j.solar_system_kw} />
                   <TravelBadge booking={j} className="mt-1.5" />
                   <div className="mt-1 flex items-center gap-1 text-[13px] font-semibold text-[color:var(--text-secondary)]">
                     <Clock className="h-4 w-4" /> {t("home.upcoming.open")}

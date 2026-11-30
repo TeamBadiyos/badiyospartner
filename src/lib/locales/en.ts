@@ -1,5 +1,20 @@
 // English strings. Keys are shared across locales; see mr.ts for Marathi.
 export const en = {
+  "solar.systemSize": "System size",
+  "solar.photos.title": "Before & after photos",
+  "solar.photos.hint": "Add panel photos. Include the inverter reading if possible.",
+  "solar.photos.before": "Before cleaning",
+  "solar.photos.after": "After cleaning",
+  "solar.photos.add": "Add photo",
+  "solar.photos.retake": "Retake photo",
+  "solar.photos.saving": "Saving photo…",
+  "solar.photos.failed": "Photo could not be saved. Please try again.",
+  "solar.photos.loading": "Loading saved photos…",
+  "solar.photos.loadFailed": "Saved photos could not be loaded.",
+  "solar.photos.retry": "Try again",
+  "solar.photos.continue": "Continue to end OTP",
+  "solar.photos.required": "Add both photos to continue",
+  "solar.photos.back": "Back to job",
   // ---- Home screen ----
   "home.status": "Status",
   "home.online": "You're online",

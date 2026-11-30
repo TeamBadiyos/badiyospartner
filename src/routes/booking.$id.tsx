@@ -24,12 +24,19 @@ import { OtpGreenKeypad } from "@/components/otp-green-keypad";
 import { getFix } from "@/lib/courier";
 import { shouldSkipPing, markPinged } from "@/lib/location-throttle";
 import { setNativeLocationMode } from "@/lib/background-location";
+import { SolarSize } from "@/components/solar-size";
+import { SolarPhotoProof } from "@/components/solar-photo-proof";
+import { isSolarBooking } from "@/lib/solar-booking";
 
 export const Route = createFileRoute("/booking/$id")({
   head: () => ({
     meta: [
       { title: "Booking — badiyos Expert" },
       { name: "description", content: "Manage your assigned booking." },
+      { property: "og:title", content: "Booking — badiyos Expert" },
+      { property: "og:description", content: "Follow your assigned service job from acceptance through OTP completion and photo proof." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: BookingScreen,
@@ -40,6 +47,8 @@ type Booking = {
   status: string;
   service_duration_minutes: number;
   service_label: string | null;
+  solar_system_kw: number | null;
+  service_categories: { slug: string | null } | null;
   service_category_id: string | null;
   price: number | null;
   address_id: string | null;
@@ -115,7 +124,7 @@ function BookingScreen() {
       const { data, error } = await supabase
         .from("bookings")
         .select(
-          "id, status, service_duration_minutes, service_label, service_category_id, price, address_id, assigned_expert_id, started_at, service_end_at, scheduled_date, scheduled_time_slot, user_id, created_at, snapshot_expert_payout, travel_fee, travel_expert_share_pct",
+          "id, status, service_duration_minutes, service_label, solar_system_kw, service_categories(slug), service_category_id, price, address_id, assigned_expert_id, started_at, service_end_at, scheduled_date, scheduled_time_slot, user_id, created_at, snapshot_expert_payout, travel_fee, travel_expert_share_pct",
         )
         .eq("id", id)
         .maybeSingle();
@@ -326,6 +335,7 @@ function BookingScreen() {
         {header}
         <div className="flex flex-1 flex-col px-6">
           <SlotChip booking={booking} size="lg" className="self-start" />
+          <SolarSize kw={booking.solar_system_kw} />
           <h1 className="mt-4 text-[26px] font-extrabold leading-tight text-foreground">
             {t("job.details.title")}
           </h1>
@@ -496,6 +506,7 @@ function JobSummary({
       <h1 className="text-[24px] font-extrabold leading-tight text-foreground">
         {serviceTitle(booking.service_label, booking.service_duration_minutes)}
       </h1>
+      <SolarSize kw={booking.solar_system_kw} />
       <div className="mt-4 flex items-start gap-3">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-accent)]">
           <MapPin className="h-5 w-5 text-primary" />
@@ -886,6 +897,8 @@ function StepInProgress({
 
   const t = useT();
   const [showEnd, setShowEnd] = useState(false);
+  const [showPhotos, setShowPhotos] = useState(false);
+  const isSolar = isSolarBooking(booking);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -931,6 +944,10 @@ function StepInProgress({
     onDone(Number.isFinite(payout) ? payout : null);
   }
 
+  if (showPhotos) {
+    return <SolarPhotoProof bookingId={booking.id} onContinue={() => { setShowPhotos(false); setShowEnd(true); }} onBack={() => setShowPhotos(false)} />;
+  }
+
   if (showEnd) {
     return (
       <div className="flex flex-1 flex-col px-6">
@@ -972,6 +989,7 @@ function StepInProgress({
   return (
     <div className="flex flex-1 flex-col px-6">
       <SlotChip booking={booking} className="self-start" />
+      <SolarSize kw={booking.solar_system_kw} />
 
       <div className="mt-4 rounded-[22px] border-2 border-primary bg-[color:var(--color-accent)] p-6 text-center">
         {countsDown ? (
@@ -996,7 +1014,7 @@ function StepInProgress({
 
 
       <div className="mt-auto pt-6">
-        <BigButton onClick={() => setShowEnd(true)} tone="green">
+        <BigButton onClick={() => isSolar ? setShowPhotos(true) : setShowEnd(true)} tone="green">
           {t("job.step.openEndCode")}
         </BigButton>
       </div>

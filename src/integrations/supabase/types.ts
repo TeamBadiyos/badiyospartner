@@ -617,6 +617,38 @@ export type Database = {
           },
         ]
       }
+      booking_photo_proofs: {
+        Row: {
+          booking_id: string
+          created_at: string
+          kind: string
+          storage_path: string
+          updated_at: string
+        }
+        Insert: {
+          booking_id: string
+          created_at?: string
+          kind: string
+          storage_path: string
+          updated_at?: string
+        }
+        Update: {
+          booking_id?: string
+          created_at?: string
+          kind?: string
+          storage_path?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_photo_proofs_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       booking_preferred_experts: {
         Row: {
           booking_id: string
@@ -14724,6 +14756,10 @@ export type Database = {
       }
       expert_revoke_device: { Args: { _device_id: string }; Returns: undefined }
       expert_rewards_overview: { Args: never; Returns: Json }
+      expert_save_booking_photo: {
+        Args: { _booking_id: string; _kind: string; _storage_path: string }
+        Returns: undefined
+      }
       expert_service_schedule: { Args: { _service_key: string }; Returns: Json }
       expert_set_language: { Args: { _lang: string }; Returns: undefined }
       expert_set_online: { Args: { _online: boolean }; Returns: undefined }
