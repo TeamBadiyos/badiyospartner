@@ -14,6 +14,8 @@ export const en = {
   "solar.photos.retry": "Try again",
   "solar.photos.continue": "Continue to end OTP",
   "solar.photos.required": "Add both photos to continue",
+  "solar.photos.requiredOne": "Upload the photo to continue",
+  "solar.photos.begin": "Begin cleaning",
   "solar.photos.back": "Back to job",
   // ---- Home screen ----
   "home.status": "Status",

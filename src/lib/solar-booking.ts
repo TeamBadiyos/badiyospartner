@@ -18,3 +18,8 @@ export function isSolarBooking(booking: { solar_system_kw: number | null; servic
 export function hasSolarPhotos(photos: { kind: string; storage_path: string }[]): boolean {
   return ["before", "after"].every((kind) => photos.some((p) => p.kind === kind && p.storage_path.length > 0));
 }
+
+export function solarPhotoStage(photos: { kind: string; storage_path: string }[], completing: boolean): "before" | "after" | null {
+  if (!photos.some((p) => p.kind === "before" && p.storage_path.length > 0)) return "before";
+  return completing ? "after" : null;
+}

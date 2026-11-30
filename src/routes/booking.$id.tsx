@@ -25,8 +25,8 @@ import { getFix } from "@/lib/courier";
 import { shouldSkipPing, markPinged } from "@/lib/location-throttle";
 import { setNativeLocationMode } from "@/lib/background-location";
 import { SolarSize } from "@/components/solar-size";
-import { SolarPhotoProof } from "@/components/solar-photo-proof";
-import { isSolarBooking } from "@/lib/solar-booking";
+import { SolarPhotoProof, loadSolarPhotos, solarPhotosQueryKey } from "@/components/solar-photo-proof";
+import { isSolarBooking, solarPhotoStage } from "@/lib/solar-booking";
 
 export const Route = createFileRoute("/booking/$id")({
   head: () => ({
@@ -899,6 +899,8 @@ function StepInProgress({
   const [showEnd, setShowEnd] = useState(false);
   const [showPhotos, setShowPhotos] = useState(false);
   const isSolar = isSolarBooking(booking);
+  const proofs = useQuery({ queryKey: solarPhotosQueryKey(booking.id), queryFn: () => loadSolarPhotos(booking.id), enabled: isSolar });
+  const photoStage = isSolar ? solarPhotoStage(proofs.data ?? [], showPhotos) : null;
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -944,8 +946,12 @@ function StepInProgress({
     onDone(Number.isFinite(payout) ? payout : null);
   }
 
-  if (showPhotos) {
-    return <SolarPhotoProof bookingId={booking.id} onContinue={() => { setShowPhotos(false); setShowEnd(true); }} onBack={() => setShowPhotos(false)} />;
+  if (isSolar && (proofs.isPending || proofs.isError || photoStage === "before")) {
+    return <SolarPhotoProof bookingId={booking.id} kind="before" onContinue={() => void proofs.refetch()} />;
+  }
+
+  if (photoStage === "after") {
+    return <SolarPhotoProof bookingId={booking.id} kind="after" onContinue={() => { setShowPhotos(false); setShowEnd(true); }} onBack={() => setShowPhotos(false)} />;
   }
 
   if (showEnd) {

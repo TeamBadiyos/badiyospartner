@@ -16,6 +16,8 @@ export const mr: Partial<Record<keyof typeof en, string>> = {
   "solar.photos.retry": "पुन्हा प्रयत्न करा",
   "solar.photos.continue": "शेवटच्या OTP कडे जा",
   "solar.photos.required": "पुढे जाण्यासाठी दोन्ही फोटो जोडा",
+  "solar.photos.requiredOne": "पुढे जाण्यासाठी फोटो अपलोड करा",
+  "solar.photos.begin": "साफसफाई सुरू करा",
   "solar.photos.back": "कामावर परत जा",
   // ---- Home screen ----
   "home.status": "स्थिती",
