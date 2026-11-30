@@ -855,6 +855,8 @@ export type Database = {
           snapshot_hourly_rate: number | null
           snapshot_hq_share: number | null
           snapshot_partner_payout: number | null
+          solar_payout_percent: number | null
+          solar_system_kw: number | null
           staff_note: string | null
           start_otp: string | null
           started_at: string | null
@@ -935,6 +937,8 @@ export type Database = {
           snapshot_hourly_rate?: number | null
           snapshot_hq_share?: number | null
           snapshot_partner_payout?: number | null
+          solar_payout_percent?: number | null
+          solar_system_kw?: number | null
           staff_note?: string | null
           start_otp?: string | null
           started_at?: string | null
@@ -1015,6 +1019,8 @@ export type Database = {
           snapshot_hourly_rate?: number | null
           snapshot_hq_share?: number | null
           snapshot_partner_payout?: number | null
+          solar_payout_percent?: number | null
+          solar_system_kw?: number | null
           staff_note?: string | null
           start_otp?: string | null
           started_at?: string | null
@@ -1345,6 +1351,7 @@ export type Database = {
           distance_from_pin_m: number | null
           expert_id: string | null
           id: string
+          kind: string
           lat: number | null
           lng: number | null
           location_unverified: boolean
@@ -1362,6 +1369,7 @@ export type Database = {
           distance_from_pin_m?: number | null
           expert_id?: string | null
           id?: string
+          kind?: string
           lat?: number | null
           lng?: number | null
           location_unverified?: boolean
@@ -1379,6 +1387,7 @@ export type Database = {
           distance_from_pin_m?: number | null
           expert_id?: string | null
           id?: string
+          kind?: string
           lat?: number | null
           lng?: number | null
           location_unverified?: boolean
@@ -1815,6 +1824,7 @@ export type Database = {
           low_balance_threshold: number
           merchant_id: string
           pricing_plan_id: string | null
+          proof_geofence_m: number | null
           proof_retention_days: number
           qty_threshold: number
           time_slab_minutes: number
@@ -1835,6 +1845,7 @@ export type Database = {
           low_balance_threshold?: number
           merchant_id: string
           pricing_plan_id?: string | null
+          proof_geofence_m?: number | null
           proof_retention_days?: number
           qty_threshold?: number
           time_slab_minutes?: number
@@ -1855,6 +1866,7 @@ export type Database = {
           low_balance_threshold?: number
           merchant_id?: string
           pricing_plan_id?: string | null
+          proof_geofence_m?: number | null
           proof_retention_days?: number
           qty_threshold?: number
           time_slab_minutes?: number
@@ -2688,6 +2700,8 @@ export type Database = {
           customer_price: number
           expert_payout: number
           is_active: boolean
+          offer_enabled: boolean
+          offer_price: number | null
           partner_commission: number
           price_option_id: string
           strikethrough_price: number | null
@@ -2698,6 +2712,8 @@ export type Database = {
           customer_price: number
           expert_payout?: number
           is_active?: boolean
+          offer_enabled?: boolean
+          offer_price?: number | null
           partner_commission?: number
           price_option_id: string
           strikethrough_price?: number | null
@@ -2708,6 +2724,8 @@ export type Database = {
           customer_price?: number
           expert_payout?: number
           is_active?: boolean
+          offer_enabled?: boolean
+          offer_price?: number | null
           partner_commission?: number
           price_option_id?: string
           strikethrough_price?: number | null
@@ -3840,6 +3858,82 @@ export type Database = {
           id?: string
         }
         Relationships: []
+      }
+      courier_staff_overrides: {
+        Row: {
+          action: string
+          after_state: Json
+          before_state: Json
+          city_id: string | null
+          created_at: string
+          id: string
+          note: string | null
+          order_id: string
+          photo_path: string | null
+          reason: string
+          staff_id: string
+          staff_name: string
+          stop_id: string | null
+          undone_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          action: string
+          after_state: Json
+          before_state: Json
+          city_id?: string | null
+          created_at?: string
+          id?: string
+          note?: string | null
+          order_id: string
+          photo_path?: string | null
+          reason: string
+          staff_id: string
+          staff_name: string
+          stop_id?: string | null
+          undone_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          action?: string
+          after_state?: Json
+          before_state?: Json
+          city_id?: string | null
+          created_at?: string
+          id?: string
+          note?: string | null
+          order_id?: string
+          photo_path?: string | null
+          reason?: string
+          staff_id?: string
+          staff_name?: string
+          stop_id?: string | null
+          undone_at?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "courier_staff_overrides_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "courier_staff_overrides_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "courier_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "courier_staff_overrides_stop_id_fkey"
+            columns: ["stop_id"]
+            isOneToOne: false
+            referencedRelation: "courier_order_stops"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       courier_stop_secrets: {
         Row: {
@@ -5528,6 +5622,440 @@ export type Database = {
           trigger?: string
         }
         Relationships: []
+      }
+      gift_campaigns: {
+        Row: {
+          city_id: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          is_test: boolean
+          max_drops_per_trip: number
+          merchant_id: string
+          name: string
+          notes: string | null
+          occasion: string | null
+          pickup_address: string | null
+          pickup_contact: string | null
+          pickup_date: string | null
+          pickup_lat: number | null
+          pickup_lng: number | null
+          pickup_name: string | null
+          pickup_point_id: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          city_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_test?: boolean
+          max_drops_per_trip?: number
+          merchant_id: string
+          name: string
+          notes?: string | null
+          occasion?: string | null
+          pickup_address?: string | null
+          pickup_contact?: string | null
+          pickup_date?: string | null
+          pickup_lat?: number | null
+          pickup_lng?: number | null
+          pickup_name?: string | null
+          pickup_point_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          city_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_test?: boolean
+          max_drops_per_trip?: number
+          merchant_id?: string
+          name?: string
+          notes?: string | null
+          occasion?: string | null
+          pickup_address?: string | null
+          pickup_contact?: string | null
+          pickup_date?: string | null
+          pickup_lat?: number | null
+          pickup_lng?: number | null
+          pickup_name?: string | null
+          pickup_point_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gift_campaigns_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gift_campaigns_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gift_campaigns_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "public_stores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gift_campaigns_pickup_point_id_fkey"
+            columns: ["pickup_point_id"]
+            isOneToOne: false
+            referencedRelation: "business_pickup_points"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gift_client_addresses: {
+        Row: {
+          address: string
+          client_id: string
+          created_at: string
+          id: string
+          is_default: boolean
+          label: string
+          lat: number
+          lng: number
+          merchant_id: string
+          updated_at: string
+        }
+        Insert: {
+          address: string
+          client_id: string
+          created_at?: string
+          id?: string
+          is_default?: boolean
+          label?: string
+          lat: number
+          lng: number
+          merchant_id: string
+          updated_at?: string
+        }
+        Update: {
+          address?: string
+          client_id?: string
+          created_at?: string
+          id?: string
+          is_default?: boolean
+          label?: string
+          lat?: number
+          lng?: number
+          merchant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gift_client_addresses_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "gift_clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gift_client_addresses_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gift_client_addresses_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "public_stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gift_clients: {
+        Row: {
+          city_id: string | null
+          company: string | null
+          created_at: string
+          id: string
+          is_test: boolean
+          merchant_id: string
+          name: string
+          notes: string | null
+          phone: string | null
+          updated_at: string
+        }
+        Insert: {
+          city_id?: string | null
+          company?: string | null
+          created_at?: string
+          id?: string
+          is_test?: boolean
+          merchant_id: string
+          name: string
+          notes?: string | null
+          phone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          city_id?: string | null
+          company?: string | null
+          created_at?: string
+          id?: string
+          is_test?: boolean
+          merchant_id?: string
+          name?: string
+          notes?: string | null
+          phone?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gift_clients_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gift_clients_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gift_clients_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "public_stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gift_drops: {
+        Row: {
+          address: string
+          address_id: string | null
+          business_order_id: string | null
+          campaign_id: string
+          client_id: string | null
+          courier_order_id: string | null
+          created_at: string
+          delivered_at: string | null
+          fail_reason: string | null
+          gift_note: string | null
+          id: string
+          is_test: boolean
+          lat: number | null
+          lng: number | null
+          merchant_id: string
+          packet_count: number
+          pin_status: string
+          recipient_name: string
+          recipient_phone: string | null
+          status: string
+          stop_seq: number | null
+          trip_id: string | null
+          updated_at: string
+          zone_id: string | null
+          zone_name: string | null
+        }
+        Insert: {
+          address: string
+          address_id?: string | null
+          business_order_id?: string | null
+          campaign_id: string
+          client_id?: string | null
+          courier_order_id?: string | null
+          created_at?: string
+          delivered_at?: string | null
+          fail_reason?: string | null
+          gift_note?: string | null
+          id?: string
+          is_test?: boolean
+          lat?: number | null
+          lng?: number | null
+          merchant_id: string
+          packet_count?: number
+          pin_status?: string
+          recipient_name: string
+          recipient_phone?: string | null
+          status?: string
+          stop_seq?: number | null
+          trip_id?: string | null
+          updated_at?: string
+          zone_id?: string | null
+          zone_name?: string | null
+        }
+        Update: {
+          address?: string
+          address_id?: string | null
+          business_order_id?: string | null
+          campaign_id?: string
+          client_id?: string | null
+          courier_order_id?: string | null
+          created_at?: string
+          delivered_at?: string | null
+          fail_reason?: string | null
+          gift_note?: string | null
+          id?: string
+          is_test?: boolean
+          lat?: number | null
+          lng?: number | null
+          merchant_id?: string
+          packet_count?: number
+          pin_status?: string
+          recipient_name?: string
+          recipient_phone?: string | null
+          status?: string
+          stop_seq?: number | null
+          trip_id?: string | null
+          updated_at?: string
+          zone_id?: string | null
+          zone_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gift_drops_address_id_fkey"
+            columns: ["address_id"]
+            isOneToOne: false
+            referencedRelation: "gift_client_addresses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gift_drops_business_order_id_fkey"
+            columns: ["business_order_id"]
+            isOneToOne: false
+            referencedRelation: "business_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gift_drops_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "gift_campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gift_drops_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "gift_clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gift_drops_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gift_drops_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "public_stores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gift_drops_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "gift_trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gift_trips: {
+        Row: {
+          batch_id: string | null
+          campaign_id: string
+          courier_order_id: string | null
+          created_at: string
+          distance_km: number | null
+          fail_reason: string | null
+          id: string
+          merchant_id: string
+          route_source: string
+          sent_at: string | null
+          status: string
+          trip_no: number
+          updated_at: string
+          zone_id: string | null
+          zone_name: string | null
+        }
+        Insert: {
+          batch_id?: string | null
+          campaign_id: string
+          courier_order_id?: string | null
+          created_at?: string
+          distance_km?: number | null
+          fail_reason?: string | null
+          id?: string
+          merchant_id: string
+          route_source?: string
+          sent_at?: string | null
+          status?: string
+          trip_no: number
+          updated_at?: string
+          zone_id?: string | null
+          zone_name?: string | null
+        }
+        Update: {
+          batch_id?: string | null
+          campaign_id?: string
+          courier_order_id?: string | null
+          created_at?: string
+          distance_km?: number | null
+          fail_reason?: string | null
+          id?: string
+          merchant_id?: string
+          route_source?: string
+          sent_at?: string | null
+          status?: string
+          trip_no?: number
+          updated_at?: string
+          zone_id?: string | null
+          zone_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gift_trips_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "business_batches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gift_trips_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "gift_campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gift_trips_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "merchants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gift_trips_merchant_id_fkey"
+            columns: ["merchant_id"]
+            isOneToOne: false
+            referencedRelation: "public_stores"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       homepage_sections: {
         Row: {
@@ -10150,6 +10678,8 @@ export type Database = {
           inclusions: string[]
           is_active: boolean
           label: string
+          offer_enabled: boolean
+          offer_price: number | null
           partner_commission: number | null
           service_id: string
           strikethrough_price: number | null
@@ -10172,6 +10702,8 @@ export type Database = {
           inclusions?: string[]
           is_active?: boolean
           label: string
+          offer_enabled?: boolean
+          offer_price?: number | null
           partner_commission?: number | null
           service_id: string
           strikethrough_price?: number | null
@@ -10194,6 +10726,8 @@ export type Database = {
           inclusions?: string[]
           is_active?: boolean
           label?: string
+          offer_enabled?: boolean
+          offer_price?: number | null
           partner_commission?: number | null
           service_id?: string
           strikethrough_price?: number | null
@@ -11819,6 +12353,128 @@ export type Database = {
         }
         Relationships: []
       }
+      wa_broadcast_recipients: {
+        Row: {
+          booked_at: string | null
+          booking_id: string | null
+          broadcast_id: string
+          claimed_at: string | null
+          customer_id: string | null
+          error: string | null
+          id: string
+          name: string | null
+          phone: string
+          sent_at: string | null
+          status: string
+        }
+        Insert: {
+          booked_at?: string | null
+          booking_id?: string | null
+          broadcast_id: string
+          claimed_at?: string | null
+          customer_id?: string | null
+          error?: string | null
+          id?: string
+          name?: string | null
+          phone: string
+          sent_at?: string | null
+          status?: string
+        }
+        Update: {
+          booked_at?: string | null
+          booking_id?: string | null
+          broadcast_id?: string
+          claimed_at?: string | null
+          customer_id?: string | null
+          error?: string | null
+          id?: string
+          name?: string | null
+          phone?: string
+          sent_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wa_broadcast_recipients_broadcast_id_fkey"
+            columns: ["broadcast_id"]
+            isOneToOne: false
+            referencedRelation: "wa_broadcasts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wa_broadcasts: {
+        Row: {
+          campaign_name: string
+          created_at: string
+          created_by: string | null
+          failed: number
+          id: string
+          include_all_customers: boolean
+          is_test: boolean
+          link_code: string | null
+          media_filename: string | null
+          media_url: string | null
+          params: Json
+          sent: number
+          status: string
+          total: number
+        }
+        Insert: {
+          campaign_name: string
+          created_at?: string
+          created_by?: string | null
+          failed?: number
+          id?: string
+          include_all_customers?: boolean
+          is_test?: boolean
+          link_code?: string | null
+          media_filename?: string | null
+          media_url?: string | null
+          params?: Json
+          sent?: number
+          status?: string
+          total?: number
+        }
+        Update: {
+          campaign_name?: string
+          created_at?: string
+          created_by?: string | null
+          failed?: number
+          id?: string
+          include_all_customers?: boolean
+          is_test?: boolean
+          link_code?: string | null
+          media_filename?: string | null
+          media_url?: string | null
+          params?: Json
+          sent?: number
+          status?: string
+          total?: number
+        }
+        Relationships: []
+      }
+      wa_link_clicks: {
+        Row: {
+          clicked_at: string
+          id: string
+          link_code: string
+          user_agent: string | null
+        }
+        Insert: {
+          clicked_at?: string
+          id?: string
+          link_code: string
+          user_agent?: string | null
+        }
+        Update: {
+          clicked_at?: string
+          id?: string
+          link_code?: string
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
       waitlist_notify_events: {
         Row: {
           channel: string
@@ -12677,6 +13333,8 @@ export type Database = {
           snapshot_hourly_rate: number | null
           snapshot_hq_share: number | null
           snapshot_partner_payout: number | null
+          solar_payout_percent: number | null
+          solar_system_kw: number | null
           staff_note: string | null
           start_otp: string | null
           started_at: string | null
@@ -12824,6 +13482,10 @@ export type Database = {
         Returns: Json
       }
       app_set_offer_notifications: { Args: { _on: boolean }; Returns: Json }
+      app_solar_quote: {
+        Args: { _city_id: string; _system_kw: number }
+        Returns: Json
+      }
       app_spin: {
         Args: { _device_id: string; _event_id: string; _request_id: string }
         Returns: Json
@@ -13250,6 +13912,8 @@ export type Database = {
           customer_price: number
           expert_payout: number
           is_active: boolean
+          offer_enabled: boolean
+          offer_price: number | null
           partner_commission: number
           price_option_id: string
           strikethrough_price: number | null
@@ -13331,6 +13995,8 @@ export type Database = {
           snapshot_hourly_rate: number | null
           snapshot_hq_share: number | null
           snapshot_partner_payout: number | null
+          solar_payout_percent: number | null
+          solar_system_kw: number | null
           staff_note: string | null
           start_otp: string | null
           started_at: string | null
@@ -13530,6 +14196,10 @@ export type Database = {
         Returns: Json
       }
       courier_hash_otp: { Args: { _otp: string }; Returns: string }
+      courier_is_gifting_order: {
+        Args: { _order_id: string }
+        Returns: boolean
+      }
       courier_is_next_stop: { Args: { _stop_id: string }; Returns: boolean }
       courier_is_ops_staff: { Args: never; Returns: boolean }
       courier_is_super_admin: { Args: never; Returns: boolean }
@@ -13666,6 +14336,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      courier_override_snapshot: { Args: { _order: string }; Returns: Json }
       courier_plan_stops: { Args: { _stops: Json }; Returns: Json }
       courier_quote_internal: {
         Args: {
@@ -13726,6 +14397,19 @@ export type Database = {
         Args: { _order_id: string; _reason: string }
         Returns: Json
       }
+      courier_rider_complete_gifting_stop: {
+        Args: { _stop_id: string }
+        Returns: Json
+      }
+      courier_rider_fail_photo: {
+        Args: {
+          _lat?: number
+          _lng?: number
+          _paths: string[]
+          _stop_id: string
+        }
+        Returns: Json
+      }
       courier_rider_fail_stop: {
         Args: {
           _notes?: string
@@ -13764,6 +14448,29 @@ export type Database = {
         Returns: string
       }
       courier_settle_order: { Args: { _order_id: string }; Returns: undefined }
+      courier_staff_arrive_internal: {
+        Args: {
+          _accuracy_m?: number
+          _fix_at?: string
+          _lat?: number
+          _lng?: number
+          _stop_id: string
+        }
+        Returns: Json
+      }
+      courier_staff_assign_internal: {
+        Args: { _expert_id: string; _order_id: string }
+        Returns: Json
+      }
+      courier_staff_fail_internal: {
+        Args: {
+          _notes?: string
+          _reason_code: string
+          _return_distances?: Json
+          _stop_id: string
+        }
+        Returns: Json
+      }
       courier_start_dispatch: {
         Args: { _order_id: string }
         Returns: undefined
@@ -14160,12 +14867,85 @@ export type Database = {
         Args: { _days?: number; _merchant_id: string }
         Returns: Json
       }
+      get_my_booking_otps: { Args: { _booking_id: string }; Returns: Json }
+      get_my_courier_otps: { Args: { _order_id: string }; Returns: Json }
       get_offer_remaining: { Args: { p_offer_id: string }; Returns: number }
       get_ops_flag: { Args: { _key: string }; Returns: boolean }
       get_ops_num: { Args: { _default: number; _key: string }; Returns: number }
       get_settlement_invoice: {
         Args: { _settlement_id: string }
         Returns: Json
+      }
+      gift_can: { Args: { _merchant: string }; Returns: boolean }
+      gift_client_zones: { Args: { _merchant: string }; Returns: Json }
+      gift_customer_pool: {
+        Args: { _limit: number; _merchant: string; _q: string; _zone: string }
+        Returns: Json
+      }
+      gift_km: {
+        Args: { a_lat: number; a_lng: number; b_lat: number; b_lng: number }
+        Returns: number
+      }
+      gift_move_drop: {
+        Args: { _drop: string; _to_trip: string }
+        Returns: undefined
+      }
+      gift_plan_trips: { Args: { _campaign: string }; Returns: Json }
+      gift_require_campaign: {
+        Args: { _campaign: string }
+        Returns: {
+          city_id: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          is_test: boolean
+          max_drops_per_trip: number
+          merchant_id: string
+          name: string
+          notes: string | null
+          occasion: string | null
+          pickup_address: string | null
+          pickup_contact: string | null
+          pickup_date: string | null
+          pickup_lat: number | null
+          pickup_lng: number | null
+          pickup_name: string | null
+          pickup_point_id: string | null
+          status: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "gift_campaigns"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      gift_retry_drops: {
+        Args: { _campaign: string; _drop_ids: string[] }
+        Returns: Json
+      }
+      gift_route_order: {
+        Args: { _drop_ids: string[]; _from_lat: number; _from_lng: number }
+        Returns: string[]
+      }
+      gift_send_all: { Args: { _campaign: string }; Returns: Json }
+      gift_send_trip: {
+        Args: { _expert?: string; _training?: boolean; _trip: string }
+        Returns: Json
+      }
+      gift_set_pin: {
+        Args: { _drop: string; _lat: number; _lng: number }
+        Returns: undefined
+      }
+      gift_set_trip_order: {
+        Args: { _drop_ids: string[]; _trip: string }
+        Returns: undefined
+      }
+      gift_trip_recalc: { Args: { _trip: string }; Returns: undefined }
+      gift_zone_at: {
+        Args: { _city: string; _lat: number; _lng: number }
+        Returns: string
       }
       has_login_pin: { Args: { p_phone: string }; Returns: boolean }
       haversine_km: {
@@ -14656,6 +15436,7 @@ export type Database = {
         Args: { _batch_id: string }
         Returns: undefined
       }
+      phone_std: { Args: { _p: string }; Returns: string }
       point_in_polygon: {
         Args: { _lat: number; _lng: number; _poly: Json }
         Returns: boolean
@@ -14794,6 +15575,44 @@ export type Database = {
           _start: string
         }
         Returns: boolean
+      }
+      reward_rating_factor: {
+        Args: {
+          _condition: Json
+          _end: string
+          _expert_id: string
+          _start: string
+        }
+        Returns: number
+      }
+      reward_scale: {
+        Args: {
+          _factor: number
+          _p: Database["public"]["Tables"]["reward_programs"]["Row"]
+        }
+        Returns: {
+          actor_type: string
+          archived_at: string | null
+          condition: Json
+          created_at: string
+          created_by: string | null
+          id: string
+          is_active: boolean
+          name: string
+          recurrence: string
+          reward_type: string
+          reward_value: number
+          trigger_type: string
+          updated_at: string
+          valid_from: string | null
+          valid_until: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "reward_programs"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       reward_slot_start: {
         Args: { _date: string; _slot: string }
@@ -15205,6 +16024,36 @@ export type Database = {
         Args: { _order_id: string; _reason: string; _refund_amount?: number }
         Returns: Json
       }
+      staff_courier_override:
+        | {
+            Args: {
+              _action: string
+              _expert_id?: string
+              _next_status?: string
+              _note?: string
+              _order_id: string
+              _photo_path?: string
+              _reason: string
+              _return_distances?: Json
+              _stop_id?: string
+            }
+            Returns: Json
+          }
+        | {
+            Args: {
+              _action: string
+              _expert_id?: string
+              _next_status?: string
+              _note?: string
+              _order_id: string
+              _photo_path?: string
+              _reason: string
+              _return_distances?: Json
+              _staff_id?: string
+              _stop_id?: string
+            }
+            Returns: Json
+          }
       staff_courier_reassign_rider: {
         Args: { _expert_id: string; _order_id: string }
         Returns: Json
@@ -15797,6 +16646,10 @@ export type Database = {
         Args: { _service_key: string }
         Returns: Json
       }
+      staff_reopen_started_booking: {
+        Args: { _booking_id: string; _reason: string }
+        Returns: undefined
+      }
       staff_reorder_homepage_sections: {
         Args: { _orders: Json }
         Returns: undefined
@@ -16342,6 +17195,10 @@ export type Database = {
       staff_soft_delete_zone: {
         Args: { _reason: string; _zone_id: string }
         Returns: undefined
+      }
+      staff_solar_settings: {
+        Args: { _city_id: string; _patch?: Json }
+        Returns: Json
       }
       staff_spin_export: {
         Args: { _event_id: string }
@@ -17091,6 +17948,31 @@ export type Database = {
         Args: { p_phone: string; p_pin: string }
         Returns: Json
       }
+      wa_attribute_bookings: { Args: never; Returns: number }
+      wa_broadcast_list: { Args: { _limit?: number }; Returns: Json }
+      wa_claim_pending: {
+        Args: { _broadcast_id: string; _limit: number }
+        Returns: {
+          booked_at: string | null
+          booking_id: string | null
+          broadcast_id: string
+          claimed_at: string | null
+          customer_id: string | null
+          error: string | null
+          id: string
+          name: string | null
+          phone: string
+          sent_at: string | null
+          status: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "wa_broadcast_recipients"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      wa_refresh_counts: { Args: { _broadcast_id: string }; Returns: undefined }
       wallet_bonus_days: { Args: never; Returns: number }
       wallet_bonus_lots: {
         Args: { _uid: string }
